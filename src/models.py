@@ -12,14 +12,16 @@ from sklearn.pipeline import Pipeline
 from src.config import RANDOM_SEED
 
 
+def make_logistic_regression(random_seed: int = RANDOM_SEED) -> LogisticRegression:
+    """Return the project's untuned Logistic Regression configuration."""
+    return LogisticRegression(max_iter=1_000, random_state=random_seed)
+
+
 def default_classifiers(random_seed: int = RANDOM_SEED) -> dict[str, BaseEstimator]:
     """Return untuned estimators for the baseline and required model families."""
     return {
         "dummy_most_frequent": DummyClassifier(strategy="most_frequent"),
-        "logistic_regression": LogisticRegression(
-            max_iter=1_000,
-            random_state=random_seed,
-        ),
+        "logistic_regression": make_logistic_regression(random_seed),
         "random_forest": RandomForestClassifier(
             n_estimators=300,
             random_state=random_seed,

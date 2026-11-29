@@ -71,7 +71,22 @@ def test_metadata_features_are_derived_from_first_day_fields() -> None:
     assert result.loc[0, "title_question_count"] == 1
     assert result.loc[0, "tag_count"] == 3
     assert result.loc[0, "publication_hour"] == 12
+    assert result.loc[0, "publication_lag_days"] == 1
     assert result.loc[0, "hours_to_first_trending"] == 12
+
+
+def test_same_utc_day_has_zero_calendar_lag_and_missing_description_stays_missing():
+    frame = pd.DataFrame({
+        "title": ["Example"],
+        "description": [None],
+        "tags": ["[none]"],
+        "publish_time": ["2017-10-01T23:30:00-02:00"],
+        "first_trending_date": ["2017-10-02"],
+    })
+    result = add_metadata_features(frame)
+    assert result.loc[0, "publication_lag_days"] == 0
+    assert pd.isna(result.loc[0, "description_length"])
+    assert "hours_to_first_trending" not in get_experiment_features("A")
 
 
 def test_invalid_publication_timestamp_preserves_missing_time_features() -> None:

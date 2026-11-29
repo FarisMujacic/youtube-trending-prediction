@@ -2,7 +2,7 @@
 
 A collaborative machine learning research project for **EE418 – Introduction to Machine Learning, Fall 2026**. The project asks whether information available on a video's first observed day on the US YouTube Trending list can predict sustained Trending presence.
 
-> **Project status.** The scaffold has been checked against the [approved EE418 pitch](docs/project_pitch.pdf). Test results cover only synthetic fixtures. Dataset checks, real-data analysis, and model experiments are pending.
+> **Project status.** The pinned US data yielded 5,587 eligible videos. A shared chronological split is frozen, and the majority baseline and Logistic Regression A/B have preliminary validation results. The final test is held out. See the [consultation summary](docs/PROGRESS_UPDATE.md).
 
 ## Team
 
@@ -55,7 +55,7 @@ The project uses the public Kaggle dataset [Trending YouTube Video Statistics](h
 - `USvideos.csv`
 - `US_category_id.json`
 
-The pitch reports 40,949 daily observations and 16 columns in the 2017–2018 US file. Phases 1 and 2 will verify the local files, record checksums, and calculate actual shape, date coverage, unique-video count, duplicates, and missingness. See [data/README.md](data/README.md) and [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md).
+The pinned file has 40,949 daily observations and 16 columns. The source version, byte sizes, and SHA-256 checksums are in the [dataset manifest](data/dataset_manifest.json). Notebook 01 reproduces the schema, missingness, duplicate, and collection coverage audit. See the [data dictionary](docs/DATA_DICTIONARY.md) for field definitions.
 
 Important limitations include historical age, US-only coverage, selection bias from studying only already-trending videos, an undocumented Trending selection mechanism, potentially incomplete collection dates, repeated observations, and left/right censoring. Results may not generalize to current YouTube or other countries.
 
@@ -102,7 +102,8 @@ youtube-trending-prediction/
 │   ├── raw/                  # Immutable source files (ignored)
 │   ├── interim/              # Auditable intermediate data (ignored)
 │   └── processed/            # Video-level modeling data (ignored)
-├── notebooks/                # Eight ordered, output-free research templates
+├── notebooks/                # Eight research notebooks with outputs kept local
+├── scripts/                  # Reproducible dataset acquisition
 ├── src/                      # Reusable paths, target, features, splits, models
 ├── tests/                    # Synthetic unit tests for high-risk logic
 ├── results/                  # Ignored figures, metrics, and model artifacts
@@ -148,15 +149,13 @@ python -m pytest
 
 ## Dataset acquisition
 
-1. Open the Kaggle dataset page and accept any required terms.
-2. Download and extract the archive outside Git.
-3. Copy only `USvideos.csv` and `US_category_id.json` into `data/raw/`.
-4. Keep the filenames unchanged.
-5. Open notebook 01 and follow its file-verification and profiling TODOs. Keep both files local.
+Activate the project environment. If it predates the downloader, refresh it with `python -m pip install -e ".[notebook,test]"`. Then run from the repository root:
 
-Optional Kaggle CLI usage is documented in [data/README.md](data/README.md). Never commit `kaggle.json` or API credentials.
+```bash
+python -m scripts.download_data
+```
 
-Expected local layout:
+KaggleHub uses the pinned version 115 and caches the archive outside the project. The script verifies and copies only the two US files below. A rerun with matching local files skips the download. See the [acquisition guide](data/README.md#download) for cache and authentication details.
 
 ```text
 data/raw/USvideos.csv
@@ -171,7 +170,7 @@ Activate the environment, then launch:
 python -m jupyter lab
 ```
 
-Select **Python (YouTube Trending)**. Start with notebook 01, then the raw EDA in 02. Use 03 to build targets and freeze the splits. Return to 02 for training-only EDA, then continue with notebooks 04 through 08. Each notebook has TODOs and a completion checklist. Keep shared logic in `src/` and use executed output to support findings.
+Select **Python (YouTube Trending)**. Run notebooks 01–03 for the data audit, raw EDA, and preliminary modeling base. Notebook 04 reproduces the shared split, training-only EDA, and preliminary preprocessing. Notebook 05 fits the baseline and Logistic Regression on training and reports validation metrics. Notebooks 06–08 are reserved for later phases.
 
 ## Sequential implementation roadmap
 
@@ -182,7 +181,7 @@ The phases follow technical dependencies. The [detailed project plan](docs/PROJE
 3. **Exploratory data analysis.** Describe raw categories, engagement distributions, and data quality. After Phases 4 and 6, return to examine persistence, target balance, and relationships using training rows. Explain what each figure shows and why it matters. [Notebook 02](notebooks/02_exploratory_data_analysis.ipynb)
 4. **Cleaning and target construction.** Parse dates and timestamps, apply the documented ID and duplicate rules, and use the audited calendar to check coverage and censoring. Count distinct Trending dates on days 0–6 and keep one first-day row per eligible video. [Notebook 03](notebooks/03_data_preprocessing.ipynb)
 5. **Feature engineering and preprocessing.** Derive the first-day candidates after Phase 4. Once Phase 6 freezes the splits, use training rows to decide which candidates to keep and how to handle missingness, encoding, scaling, skew, and redundancy. Place learned steps inside the pipeline. [Notebook 04](notebooks/04_feature_engineering.ipynb)
-6. **Validation strategy.** Use the Phase 4 video table to freeze and save chronological train, validation, and test assignments. Keep date cohorts together, verify the six-day minimum purge, and define time-aware development folds. Complete the training-only parts of Phases 3 and 5 before fitting models. [Notebook 03](notebooks/03_data_preprocessing.ipynb)
+6. **Validation strategy.** Use the Phase 4 video table to freeze and save chronological train, validation, and test assignments. Keep date cohorts together, verify the six-day minimum purge, and define time-aware development folds. Complete the training-only parts of Phases 3 and 5 before fitting models. [Split protocol](docs/METHODOLOGY.md#chronological-validation)
 7. **Model development.** Fit the majority-class baseline and each of the three default model families under both feature sets. Compare the six combinations on development data. [Notebook 05](notebooks/05_model_development.ipynb)
 8. **Hyperparameter tuning.** Use the same modest search budget and purged time-aware folds for A and B. Log the search and freeze a configuration and threshold for each model-feature combination using development data. [Notebook 06](notebooks/06_hyperparameter_tuning.ipynb)
 9. **Final evaluation.** Evaluate the frozen baseline and all six combinations on the reserved test period. Report the full metric set, PR curves, confusion matrices, and B-minus-A differences within each model family. [Notebook 07](notebooks/07_model_evaluation.ipynb)
@@ -203,7 +202,7 @@ All three learned families run under both experiments, creating six primary mode
 ## Validation and evaluation
 
 - Split chronologically on `first_trending_date`, keeping an entire date in one partition.
-- Begin with an approximate 60/20/20 proposal by unique dates. Check partition sizes and development class coverage when freezing the splits. Check test class coverage during final evaluation.
+- Use whole-date cutoffs nearest to 60% and 80% of cumulative video counts before purging. Check partition sizes and development class coverage when freezing the splits. Check test class coverage during final evaluation.
 - Purge at least six calendar days between adjacent partitions so a preceding video's target window cannot enter the next period.
 - Each video belongs to one partition only; the split definition is saved and reused for A and B.
 - Use expanding-window or otherwise time-aware cross-validation for tuning.
@@ -239,13 +238,15 @@ No task or branch is assigned to a specific person; the team decides distributio
 - [x] Synthetic tests for target edge cases, safe ratios, leakage allowlists, and temporal splits
 - [x] Structured notebook and report templates
 - [x] Approved pitch added and cross-checked
-- [ ] Dataset downloaded and provenance/checksums recorded
-- [ ] Raw data understanding and collection-calendar audit completed
-- [ ] Duplicate and identifier rules, collection-day reliability, and censoring checks finalized from observed evidence
-- [ ] Video-level modeling dataset generated and validated
-- [ ] Feature candidates evaluated on training data and allowlists finalized
-- [ ] Chronological splits and time-aware CV frozen
-- [ ] Baseline and six primary model-feature combinations trained
+- [x] Pinned US files downloaded and provenance/checksums recorded
+- [x] Raw schema, IDs, duplicates, and collection-calendar audit completed
+- [x] Raw EDA completed with figures and source anomalies audited
+- [x] Primary duplicate, identifier, coverage, and censoring rules documented
+- [x] Preliminary video-level modeling dataset generated and validated
+- [x] Shared chronological split and purge dates frozen
+- [x] Candidate features audited on training rows and preliminary pipelines fitted
+- [x] Majority baseline and Logistic Regression A/B evaluated on validation
+- [ ] Final feature allowlists, purged development folds, and remaining model families
 - [ ] Hyperparameters and thresholds selected without test data
 - [ ] Frozen configurations evaluated on the final test and comparison tables and plots generated
 - [ ] Interpretation, limitations, report, and presentation completed
@@ -265,7 +266,7 @@ No task or branch is assigned to a specific person; the team decides distributio
 
 - The first-ever Trending date is unknown for videos present at the start of collection.
 - Missing collection dates make some seven-day targets unknowable rather than negative.
-- The proper duplicate-resolution rule, invalid-ID criteria, and completeness thresholds require observed raw-data evidence.
+- The primary coverage rule flags a clear shortfall. Sensitivity to other coverage and censoring rules remains open.
 - Engagement values may reflect disabled ratings/comments; they are treated as unavailable, with indicators retained.
 - The source is historical, country-specific, observational, and conditioned on already Trending videos.
 - Predictive feature importance is not a causal effect.

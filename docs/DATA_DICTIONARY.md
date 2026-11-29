@@ -29,12 +29,12 @@ The 16 expected source fields and parsing rules are documented in `data/README.m
 | `title_uppercase_ratio` | Uppercase alphabetic characters divided by all alphabetic characters; 0 if none. | Numeric in [0, 1]. |
 | `title_exclamation_count` | Count of `!` in title. | Numeric count. |
 | `title_question_count` | Count of `?` in title. | Numeric count. |
-| `description_length` | Character count after representing missing description as empty for this feature. | Numeric count. |
+| `description_length` | Character count for an available description. | Preserve missing values for training-median imputation. |
 | `tag_count` | Number of nonempty pipe-delimited tags; 0 for missing/empty/`[none]`. | Numeric count. |
-| `publication_hour` | UTC hour extracted from `publish_time`. | Treat numeric/cyclical choice as an open decision. |
-| `publication_weekday` | Monday=0 through Sunday=6 in UTC. | Treat categorical/cyclical choice as an open decision. |
+| `publication_hour` | UTC hour extracted from `publish_time`. | One-hot for preliminary Logistic Regression. |
+| `publication_weekday` | Monday=0 through Sunday=6 in UTC. | One-hot for preliminary Logistic Regression. |
 | `publication_is_weekend` | 1 for Saturday or Sunday in UTC, 0 for other valid timestamps, missing for invalid or missing timestamps. | Binary. |
-| `hours_to_first_trending` | Hours from UTC publication to midnight at the start of the first observed Trending date. | The CSV gives only the date. This proxy can be negative for same-day publications. Audit before feature selection. |
+| `publication_lag_days` | First observed Trending date minus the publication date in UTC, in calendar days. | Same-day lag is zero. Missing or negative differences are unavailable. The midnight-hours diagnostic is outside the allowlists. |
 
 ## Experiment B additional candidates
 

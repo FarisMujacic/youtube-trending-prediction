@@ -65,7 +65,7 @@ def add_metadata_features(frame: pd.DataFrame) -> pd.DataFrame:
 
     result = frame.copy()
     title = result["title"].fillna("").astype(str)
-    description = result["description"].fillna("").astype(str)
+    description = result["description"].astype("string")
     published = pd.to_datetime(result["publish_time"], errors="coerce", utc=True)
     first_trending = pd.to_datetime(
         result["first_trending_date"], errors="coerce", utc=True
@@ -86,6 +86,9 @@ def add_metadata_features(frame: pd.DataFrame) -> pd.DataFrame:
     result["publication_hour"] = published.dt.hour.astype("Int64")
     result["publication_weekday"] = publication_weekday
     result["publication_is_weekend"] = publication_is_weekend
+    lag_days = (first_trending.dt.normalize() - published.dt.normalize()).dt.days
+    result["publication_lag_days"] = lag_days.where(lag_days.ge(0))
+    # Preserve the midnight-based diagnostic for existing callers.
     result["hours_to_first_trending"] = (
         first_trending - published
     ).dt.total_seconds() / 3600

@@ -3,11 +3,41 @@
 from __future__ import annotations
 
 import json
+from hashlib import file_digest
 from pathlib import Path
 
 import pandas as pd
 
-from src.config import ORIGINAL_COLUMNS, US_CATEGORIES_PATH, US_VIDEOS_PATH
+from src.config import (
+    DATASET_MANIFEST_PATH,
+    ORIGINAL_COLUMNS,
+    RAW_DATA_DIR,
+    US_CATEGORIES_PATH,
+    US_VIDEOS_PATH,
+)
+
+
+def load_dataset_manifest() -> dict:
+    """Read the version and expected fingerprints of the two source files."""
+    with DATASET_MANIFEST_PATH.open(encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def verify_file_fingerprint(path: Path, expected: dict) -> None:
+    """Check file size and SHA-256 against the recorded Kaggle artifact."""
+    size = path.stat().st_size
+    if size != expected["size_bytes"]:
+        raise ValueError(f"{path}: expected {expected['size_bytes']} bytes, found {size}.")
+    with path.open("rb") as handle:
+        digest = file_digest(handle, "sha256").hexdigest()
+    if digest != expected["sha256"]:
+        raise ValueError(f"{path}: SHA-256 does not match the dataset manifest.")
+
+
+def verify_dataset_integrity(directory: Path = RAW_DATA_DIR) -> None:
+    """Verify the local US files against the pinned manifest."""
+    for name, fingerprint in load_dataset_manifest()["files"].items():
+        verify_file_fingerprint(directory / name, fingerprint)
 
 
 def verify_required_files(
@@ -46,6 +76,8 @@ def load_us_videos(path: Path = US_VIDEOS_PATH) -> pd.DataFrame:
     """
     frame = pd.read_csv(path, encoding="utf-8")
     validate_original_schema(frame)
+    if frame.empty:
+        raise ValueError(f"{path}: no observations found.")
     return frame
 
 
@@ -54,13 +86,19 @@ def load_category_mapping(path: Path = US_CATEGORIES_PATH) -> dict[int, str]:
     with path.open("r", encoding="utf-8") as handle:
         payload = json.load(handle)
 
+    items = payload.get("items") if isinstance(payload, dict) else None
+    if not isinstance(items, list) or not items:
+        raise ValueError(f"{path}: expected a nonempty JSON items list.")
+
     mapping: dict[int, str] = {}
-    for item in payload.get("items", []):
+    for item in items:
         try:
             category_id = int(item["id"])
-            title = str(item["snippet"]["title"])
+            title = item["snippet"]["title"]
         except (KeyError, TypeError, ValueError) as exc:
-            raise ValueError("Malformed category item in US_category_id.json") from exc
+            raise ValueError(f"{path}: malformed category item.") from exc
+        if not isinstance(title, str) or not title.strip() or category_id in mapping:
+            raise ValueError(f"{path}: duplicate category ID or invalid category title.")
         mapping[category_id] = title
     return mapping
 

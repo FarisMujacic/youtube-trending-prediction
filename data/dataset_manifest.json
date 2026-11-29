@@ -1,0 +1,16 @@
+{
+  "source": "https://www.kaggle.com/datasets/datasnaek/youtube-new",
+  "handle": "datasnaek/youtube-new",
+  "version": 115,
+  "retrieved_on": "2026-11-29",
+  "files": {
+    "USvideos.csv": {
+      "size_bytes": 62756152,
+      "sha256": "09b4eb71295752705e472ebefeac9d2afab4177b7a818af795dea62744a48eb2"
+    },
+    "US_category_id.json": {
+      "size_bytes": 8496,
+      "sha256": "2e892c5a5e48d284e40fd37de0313912264041aef8833e5323bd2b2fd08c7e25"
+    }
+  }
+}

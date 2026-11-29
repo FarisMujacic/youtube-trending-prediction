@@ -7,6 +7,7 @@ DATA_DIR = PROJECT_ROOT / "data"
 RAW_DATA_DIR = DATA_DIR / "raw"
 INTERIM_DATA_DIR = DATA_DIR / "interim"
 PROCESSED_DATA_DIR = DATA_DIR / "processed"
+DATASET_MANIFEST_PATH = DATA_DIR / "dataset_manifest.json"
 RESULTS_DIR = PROJECT_ROOT / "results"
 FIGURES_DIR = RESULTS_DIR / "figures"
 METRICS_DIR = RESULTS_DIR / "metrics"
@@ -22,6 +23,7 @@ PREDICTION_WINDOW_DAYS = 7
 POSITIVE_TARGET_MIN_DAYS = 5
 TEMPORAL_PURGE_DAYS = PREDICTION_WINDOW_DAYS - 1
 TARGET_COLUMN = "stays_trending_5_of_7"
+DEFAULT_CLASSIFICATION_THRESHOLD = 0.5
 
 ORIGINAL_COLUMNS = (
     "video_id",
@@ -54,7 +56,7 @@ METADATA_FEATURES = (
     "publication_hour",
     "publication_weekday",
     "publication_is_weekend",
-    "hours_to_first_trending",
+    "publication_lag_days",
 )
 
 ENGAGEMENT_FEATURES = (
@@ -77,5 +79,8 @@ EXPERIMENT_FEATURES = {
 }
 
 PRIMARY_METRICS = ("f1", "average_precision")
-SECONDARY_METRICS = ("accuracy", "precision", "recall", "pr_auc", "roc_auc")
+SECONDARY_METRICS = (
+    "accuracy", "precision", "recall", "pr_auc", "roc_auc",
+    "balanced_accuracy", "specificity",
+)
 

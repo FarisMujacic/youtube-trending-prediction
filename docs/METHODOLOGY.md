@@ -23,9 +23,9 @@ The actual first-ever Trending appearance is unknowable and must not be claimed.
 
 ## Duplicate and collection-calendar protocol
 
-Exact duplicates and conflicting duplicate video-date records must be profiled separately. The current starter uses first-row retention only as deterministic scaffold behavior; the production rule must examine which fields conflict and be recorded before generating the modeling dataset.
+Remove exact copies and keep the first source row for each remaining duplicated video-date key. Keep an audit of differing fields. For version 115, both conflicting pairs occur on an unreliable date and no conflicting first-day record enters the modeling base.
 
-Dataset-wide date presence alone may miss partially collected days. Phase 2 audits daily row counts, unique-video counts, and category coverage to justify a reliability rule. Pass the audited reliable dates to `build_video_targets`. Keep observed records from unreliable days when finding the first appearance, and withhold labels for any windows touching one of those days. The helper's default calendar checks date presence only and is provisional.
+For the primary analysis, a date must be present and have at least 95% of the median distinct valid video count among present dates. This flags May 15, 2018, which has 149 distinct videos in 199 rows. Pass the audited reliable dates to `build_video_targets`. Keep observed records from unreliable dates when finding the first appearance and withhold labels for windows touching any unreliable date. Coverage above the threshold is a working assumption. See the [decision log](DECISIONS.md#decision-dec-data-003--primary-collection-coverage-and-censoring) and the [consultation summary](PROGRESS_UPDATE.md).
 
 ## Feature experiments
 
@@ -34,9 +34,11 @@ Dataset-wide date presence alone may miss partially collected days. Phase 2 audi
 
 Both experiments use the same eligible rows, target, partitions, folds, model families, tuning effort, threshold rule, and metrics. When ratings or comments are disabled, their affected counts are missing. Zero or missing denominators produce missing ratios. Select predictors with the configured allowlist for each experiment. Fit data-driven transformations, imputers, encoders, and scalers on the training rows of each fold inside the pipeline.
 
+For the preliminary run, use UTC calendar dates for publication lag. The Trending snapshot time is unavailable. Use training median imputation and scaling for numeric features, modal imputation and one-hot encoding for category, hour and weekday, and log1p for lag and the four engagement counts before numeric scaling. Notebook 04 documents the training evidence for these choices.
+
 ## Chronological validation
 
-Partition by `first_trending_date`, never random row mixing. The initial proposal is approximately 60% train, 20% validation, and 20% test by ordered unique dates. Keep every video with the same first date in one partition and save the video/date/split mapping.
+Partition by `first_trending_date`. Use whole-date boundaries nearest to 60% and 80% cumulative video counts before purging. The initial date-count approximation sent nearly 75% of the eligible videos to training. Keep each date cohort together and reuse one saved video/date/split mapping for both experiments.
 
 An earlier video's target window ends six days after its first date. Require `max(earlier first date) + 6 days < min(later first date)` across adjacent partitions. Exclude purged rows from fitting and evaluation. Check realized sizes and development class counts when freezing splits. Inspect test class counts during final evaluation.
 
@@ -53,6 +55,8 @@ Candidate search dimensions may include regularization strength/class weight for
 Freeze a configuration and threshold for each of the six model-feature combinations using development data. Record the final fit procedure before opening the test set and apply it consistently to A and B. Keep the most-frequent baseline's hard prediction fixed.
 
 Positive-class F1 and Average Precision are primary, contingent on observed class balance. The pitch also calls for PR-AUC. Report trapezoidal PR-AUC separately from Average Precision, which weights precision by changes in recall. Include accuracy, precision, recall, ROC-AUC, precision-recall curves, and confusion matrices. [Average Precision definition](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html) · [Trapezoidal AUC definition](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.auc.html)
+
+The preliminary baseline and Logistic Regression runs use threshold 0.5 and score validation only. Report balanced accuracy and specificity to show how each model treats the negative class when positive-class F1 favors the majority baseline.
 
 Evaluate the frozen baseline and all six combinations on the same test period. Report B-minus-A differences within each family, development fold variability where feasible, class imbalance, and false positives and negatives. Use this evaluation to answer the research questions and report the outcome. Keep development decisions fixed.
 

@@ -7,6 +7,7 @@ from sklearn.metrics import (
     accuracy_score,
     auc,
     average_precision_score,
+    balanced_accuracy_score,
     confusion_matrix,
     f1_score,
     precision_recall_curve,
@@ -15,12 +16,14 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 
+from src.config import DEFAULT_CLASSIFICATION_THRESHOLD
+
 
 def binary_classification_metrics(
     y_true: object,
     y_score: object,
     *,
-    threshold: float = 0.5,
+    threshold: float = DEFAULT_CLASSIFICATION_THRESHOLD,
 ) -> tuple[dict[str, float], np.ndarray]:
     """Calculate agreed metrics and a 2x2 confusion matrix.
 
@@ -37,6 +40,8 @@ def binary_classification_metrics(
     if has_both_classes:
         precision, recall, _ = precision_recall_curve(true, score)
         pr_auc = float(auc(recall, precision))
+    matrix = confusion_matrix(true, predicted, labels=[0, 1])
+    tn, fp = matrix[0]
     metrics = {
         "accuracy": float(accuracy_score(true, predicted)),
         "precision": float(precision_score(true, predicted, zero_division=0)),
@@ -47,7 +52,10 @@ def binary_classification_metrics(
         "roc_auc": float(roc_auc_score(true, score))
         if has_both_classes
         else float("nan"),
+        "balanced_accuracy": float(balanced_accuracy_score(true, predicted))
+        if has_both_classes
+        else float("nan"),
+        "specificity": float(tn / (tn + fp)) if tn + fp else float("nan"),
     }
-    matrix = confusion_matrix(true, predicted, labels=[0, 1])
     return metrics, matrix
 

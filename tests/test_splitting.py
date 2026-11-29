@@ -5,7 +5,9 @@ from datetime import timedelta
 import pandas as pd
 import pytest
 
-from src.splitting import assert_valid_splits, make_chronological_split_labels
+from src.splitting import (
+    assert_valid_splits, load_development_partition, make_chronological_split_labels,
+)
 
 
 def _frame() -> pd.DataFrame:
@@ -84,4 +86,26 @@ def test_split_validation_rejects_a_target_window_crossing_the_boundary() -> Non
     labels.loc[last_train + 1] = "validation"
     with pytest.raises(AssertionError, match="target window overlaps"):
         assert_valid_splits(frame, labels)
+
+
+def test_video_count_cutoffs_keep_uneven_date_cohorts_together() -> None:
+    frame = _frame()
+    extras = frame.iloc[:40].assign(video_id=lambda x: "extra-" + x["video_id"])
+    frame = pd.concat([frame, extras], ignore_index=True)
+    original = make_chronological_split_labels(frame)
+    balanced = make_chronological_split_labels(frame, balance_by="videos")
+    desired = len(frame) * 0.6
+    assert abs(balanced.eq("train").sum() - desired) < abs(original.eq("train").sum() - desired)
+    assert_valid_splits(frame, balanced)
+
+
+def test_development_loader_skips_test_csv_records_with_multiline_fields(tmp_path) -> None:
+    frame = _frame().iloc[:4].assign(title=["x\ny", "validation", "z\nw", "train"])
+    path = tmp_path / "first_day.csv"
+    frame.to_csv(path, index=False)
+    definition = frame.assign(split=["test", "validation", "purged", "train"])
+    result = load_development_partition(path, definition, "train")
+    assert result["title"].tolist() == ["train"]
+    with pytest.raises(ValueError, match="only train and validation"):
+        load_development_partition(path, definition, "test")
 

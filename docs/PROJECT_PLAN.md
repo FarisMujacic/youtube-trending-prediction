@@ -8,7 +8,7 @@ This roadmap follows the [approved EE418 pitch](project_pitch.pdf) and the techn
 
 **Required inputs:** repository scaffold, Kaggle dataset page, current dataset terms, Python 3.11+.
 
-**Tasks:** create/activate the virtual environment; install dependencies; run tests; download `USvideos.csv` and `US_category_id.json`; verify paths/schema; calculate checksums; record retrieval date, provenance, source version/terms, environment versions, and reproducibility conventions.
+**Tasks:** activate the project environment, install dependencies, and run tests. Use `python -m scripts.download_data` to install the pinned US files and verify them against the dataset manifest. Consult Kaggle for the source terms and record environment versions for research runs.
 
 **Methodological decisions:** source version; checksum algorithm; artifact naming/versioning; whether the exact source can legally be redistributed (default: do not redistribute).
 
@@ -98,11 +98,11 @@ This roadmap follows the [approved EE418 pitch](project_pitch.pdf) and the techn
 
 **Required inputs:** eligible video IDs, first observed dates, targets, seven-day window length.
 
-**Tasks:** evaluate ordered-date cut points near 60/20/20, keep date cohorts together, and label gaps of at least six calendar days as purged. Check partition sizes and development class coverage. Verify ID disjointness and target-window boundaries, define time-aware folds, and save one split definition for both experiments. Check test class coverage in Phase 9.
+**Tasks:** use whole-date cutoffs nearest to 60% and 80% cumulative video counts before purging. Keep date cohorts together and label gaps of at least six calendar days as purged. Check partition sizes and development class coverage. Verify ID disjointness and target-window boundaries, define time-aware folds, and save one split definition for both experiments. Check test class coverage in Phase 9.
 
 **Methodological decisions:** final cut dates and realized proportions; purge length if collection gaps require more than six days; fold structure; treatment of concept drift and rare classes.
 
-**Files/notebooks:** `03_data_preprocessing.ipynb`, `src/splitting.py`, `tests/test_splitting.py`, `METHODOLOGY.md`, `DECISIONS.md`, `data/interim/split_definition.csv`.
+**Files:** `04_feature_engineering.ipynb`, `src/splitting.py`, `tests/test_splitting.py`, `METHODOLOGY.md`, and `DECISIONS.md`. The notebook saves assignments to `data/interim/split_definition.csv`.
 
 **Expected outputs:** immutable split map, boundary/class diagnostics, time-aware fold plan.
 
