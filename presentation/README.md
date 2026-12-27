@@ -30,11 +30,3 @@ Allow **6 minutes 15 seconds**, including the handoffs. That leaves 45 seconds b
 ## Evidence
 
 The [report PDF](../report/Final_ML_Project_Report.pdf) and [editable report](../report/Final_ML_Project_Report.docx) describe the study. The [frozen settings](../configs/frozen_model_configurations.json), [final test table](../results/metrics/final/final_test_results.csv), [paired comparisons](../results/metrics/final/final_experiment_ab_comparison.csv) and [final figures](../results/figures/final/) support the results. Slide 8 draws the [test ROC points](../results/metrics/final/roc_curve_points.csv) separately for each family and uses [validation permutation importance](../results/metrics/final/permutation_importance.csv) for interpretation.
-
-## Before submission
-
-The team confirmed **25% each**. The report records specific work for Faris, Amar and Davud. The repository and available commit history do not identify a specific completed research task for Ena. Slide 10 distinguishes her assigned speaking role. Confirm her completed work with the team and add it to the editable table before submission. Ensure the report reflects the same tasks and shares.
-
-Check the existing report PDF for missing name characters and mismatched figure references. The presentation uses the verified authors of the [BiLSTM paper](https://doi.org/10.22452/mjcs.vol34no3.2) and the [seven-region study](https://doi.org/10.1016/j.eswa.2022.117836). Review report references 1 and 3 against these records.
-
-One team member should upload the PowerPoint by **28 December 2026 at 08:00** and the final report by **30 December 2026**, with the full project code and the [Kaggle dataset URL](https://www.kaggle.com/datasets/datasnaek/youtube-new). Keep the Word rehearsal files and this guide internal.
