@@ -2,7 +2,7 @@
 
 A collaborative machine learning research project for **EE418 – Introduction to Machine Learning, Fall 2026**. The project asks whether information available on a video's first observed day on the US YouTube Trending list can predict sustained Trending presence.
 
-> **Project status.** The pinned US data yielded 5,587 eligible videos. A shared chronological split is frozen, and the majority baseline and Logistic Regression A/B have preliminary validation results. The final test is held out. See the [consultation summary](docs/PROGRESS_UPDATE.md).
+> **Project status.** Development and tuning are complete for the majority baseline and six learned configurations. The 989-video test period remains held out. Start with the [evaluation handoff](docs/MODEL_DEVELOPMENT_HANDOFF.md) or the [development results](docs/EXPERIMENT_LOG.md).
 
 ## Team
 
@@ -170,7 +170,9 @@ Activate the environment, then launch:
 python -m jupyter lab
 ```
 
-Select **Python (YouTube Trending)**. Run notebooks 01–03 for the data audit, raw EDA, and preliminary modeling base. Notebook 04 reproduces the shared split, training-only EDA, and preliminary preprocessing. Notebook 05 fits the baseline and Logistic Regression on training and reports validation metrics. Notebooks 06–08 are reserved for later phases.
+Select **Python (YouTube Trending)**. Run notebooks 01–03 for the data audit, raw EDA, and modeling base. Notebook 04 reproduces the shared split, training-only EDA, and candidate preprocessing. Run 05 and 06 in order with fresh kernels for the default comparison, feature selection, purged searches and validation cutoffs. See the [handoff](docs/MODEL_DEVELOPMENT_HANDOFF.md) for versions and reproduction commands.
+
+Notebook 06 writes local results to `results/metrics/` and plots to `results/figures/development/`. The small [frozen configuration](configs/frozen_model_configurations.json) and [selected columns](configs/selected_features.json) are reviewable copies. Rerunning development leaves these copies unchanged. Notebook 07 can use them directly after 01–04. Notebooks 07–08 remain separate team tasks.
 
 ## Sequential implementation roadmap
 
@@ -246,8 +248,8 @@ No task or branch is assigned to a specific person; the team decides distributio
 - [x] Shared chronological split and purge dates frozen
 - [x] Candidate features audited on training rows and preliminary pipelines fitted
 - [x] Majority baseline and Logistic Regression A/B evaluated on validation
-- [ ] Final feature allowlists, purged development folds, and remaining model families
-- [ ] Hyperparameters and thresholds selected without test data
+- [x] Final feature allowlists, purged development folds, and remaining model families
+- [x] Hyperparameters and thresholds selected without test data
 - [ ] Frozen configurations evaluated on the final test and comparison tables and plots generated
 - [ ] Interpretation, limitations, report, and presentation completed
 

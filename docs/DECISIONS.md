@@ -95,6 +95,20 @@ Fit the majority baseline and two untuned Logistic Regression pipelines, and app
 ## Decisions still required from evidence
 
 - Sensitivity to alternative coverage rules or stronger left-censoring assumptions.
-- Final feature transforms and allowlists after training-only analysis.
-- Purged CV folds, tuning spaces, and eventual threshold-selection rule.
+
+## Frozen development decisions
+
+Accepted for this development run on 2026-12-27, working tree based on `e1fbf46`. See the [protocol and search spaces](METHODOLOGY.md#development-protocol-for-notebooks-05-and-06) and [experiment log](EXPERIMENT_LOG.md).
+
+### DEC-DEV-004 — Paired feature reduction
+
+Notebook 04 found training Spearman correlations of 0.924 for title length and word count and 0.970 for like rate and engagement rate. Weekday determines weekend on valid dates. Compare fixed lists to avoid fitting a pooled correlation filter. Omit word count and weekend from both experiments and aggregate engagement rate from B. Across the three default families, mean training CV AP moved from 0.80783 to 0.80993 for A and 0.82486 to 0.82435 for B. Both meet the 0.002 tolerance. Some individual models lost AP. This joint comparison cannot attribute the change to a single removal. Keep the transforms from DEC-DEV-002 and preserve the original candidates for Notebook 05. The [freeze](../configs/selected_features.json) governs later fits.
+
+### DEC-DEV-005 — Training folds and matched search
+
+Four expanding validations provide multiple periods with both classes while keeping at least 480 training videos in the first fit. Apply the six-calendar-day exclusion to each boundary. Choose by mean AP, then F1 at 0.50, then the earlier candidate. This isolates ranking from later threshold choice. Retain all six winners including the Random Forest A reference. Class weights are training-fold parameters. Use no resampling or calibration.
+
+### DEC-DEV-006 — Validation cutoff and final fitting
+
+The validation positive share rose from 58.26% in training to 73.44%. Keep F1 and AP as primary reported measures and optimize cutoffs for equal weighting of positive and negative recall. Use the fixed 101-point grid and tie rules in the protocol. This supersedes DEC-DEV-003 for selected models only. Freeze training-only fitting for every final pipeline and the majority rule. Adding validation to fitting could change the score scale after cutoff selection. Keep validation and the purges out of all final fits. Evaluation remains a separate task.
 

@@ -5,9 +5,10 @@ from __future__ import annotations
 from datetime import timedelta
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
-from src.config import TEMPORAL_PURGE_DAYS
+from src.config import TARGET_COLUMN, TEMPORAL_PURGE_DAYS
 
 
 def _validate_purge_days(purge_days: int) -> None:
@@ -159,4 +160,45 @@ def load_development_partition(
         rows[keys].reset_index(drop=True), metadata.loc[include, keys].reset_index(drop=True)
     )
     return rows
+
+
+def expanding_folds(
+    train: pd.DataFrame, n_splits: int = 4, purge_days: int = TEMPORAL_PURGE_DAYS
+) -> tuple[list[tuple[np.ndarray, np.ndarray]], pd.DataFrame]:
+    """Return positional sklearn CV indices and a calendar audit for training only."""
+    _validate_purge_days(purge_days)
+    if train["split"].isna().any() or not train["split"].eq("train").all():
+        raise ValueError("Only training rows are allowed in cross-validation.")
+    ids = train["video_id"]
+    if ids.isna().any() or not ids.is_unique:
+        raise ValueError("Expected one row per video ID.")
+    dates = pd.to_datetime(train["first_trending_date"]).dt.normalize()
+    unique = np.sort(dates.unique())
+    if dates.isna().any() or n_splits < 2 or len(unique) <= n_splits:
+        raise ValueError("Insufficient valid dates for expanding folds.")
+
+    folds, records = [], []
+    # The first block supplies initial history. Later blocks take turns as holdouts.
+    for number, block in enumerate(np.array_split(unique, n_splits + 1)[1:], 1):
+        start = pd.Timestamp(block[0])
+        earlier = dates < start - timedelta(days=purge_days)
+        held = dates.isin(block)
+        fit, check = np.flatnonzero(earlier), np.flatnonzero(held)
+        record = {"fold": number, "purge_days": purge_days,
+                  "purged_videos": int(((dates < start) & ~earlier).sum()),
+                  "future_videos": int((dates > block[-1]).sum())}
+        for name, indices in (("train", fit), ("validation", check)):
+            y = train[TARGET_COLUMN].iloc[indices]
+            if set(y) != {0, 1}:
+                raise ValueError(f"Fold {number} {name} needs both classes after purging.")
+            record.update({
+                f"{name}_start": dates.iloc[indices].min(),
+                f"{name}_end": dates.iloc[indices].max(),
+                f"{name}_videos": len(indices),
+                f"{name}_0": int(y.eq(0).sum()),
+                f"{name}_1": int(y.eq(1).sum()),
+            })
+        folds.append((fit, check))
+        records.append(record)
+    return folds, pd.DataFrame(records)
 
