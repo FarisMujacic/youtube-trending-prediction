@@ -60,3 +60,7 @@ These are candidates, not a claim that every feature will survive training-only 
 
 Identifiers, URLs, target/count/window fields, split labels, observations after the first day, later engagement values, and any summary computed from the future seven-day outcome are excluded. `channel_title` is not in the initial allowlist because high-cardinality identity effects need explicit justification and may encourage memorization.
 
+## Frozen modeling inputs
+
+The candidate definitions above remain valid for Notebooks 04–05. The [selected allowlists](../configs/selected_features.json) omit `title_word_count` and `publication_is_weekend` from both experiments and `engagement_rate` from B. These fields remain available for audit. Training produced 54 transformed columns from A's 10 fields and 64 from B's 20. Use [DEC-DEV-004](DECISIONS.md) and the [evaluation handoff](MODEL_DEVELOPMENT_HANDOFF.md) for the training comparison, exact preprocessing groups and frozen choices.
+

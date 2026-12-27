@@ -112,6 +112,8 @@ This roadmap follows the [approved EE418 pitch](project_pitch.pdf) and the techn
 
 ## Phase 7 — Model Development
 
+**Completed.** Notebook 05 compares seven default fits using the original candidates. See EXP-2026-002 in the [experiment log](EXPERIMENT_LOG.md).
+
 **Objective:** build the baseline and six untuned model-feature combinations under a common protocol.
 
 **Required inputs:** frozen development splits, preprocessing pipelines, A/B allowlists, evaluation schema.
@@ -129,6 +131,8 @@ This roadmap follows the [approved EE418 pitch](project_pitch.pdf) and the techn
 **Dependencies:** Phases 5 and 6.
 
 ## Phase 8 — Hyperparameter Tuning
+
+**Completed.** Notebook 06 finalizes the feature lists and training folds from Phases 5–6, runs the matched searches and freezes validation cutoffs. Phase 9 begins with the [handoff](MODEL_DEVELOPMENT_HANDOFF.md).
 
 **Objective:** select defensible configurations and thresholds with limited, time-aware search.
 

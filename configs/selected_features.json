@@ -1,0 +1,36 @@
+{
+  "A": [
+    "category_id",
+    "title_length",
+    "title_uppercase_ratio",
+    "title_exclamation_count",
+    "title_question_count",
+    "description_length",
+    "tag_count",
+    "publication_hour",
+    "publication_weekday",
+    "publication_lag_days"
+  ],
+  "B": [
+    "category_id",
+    "title_length",
+    "title_uppercase_ratio",
+    "title_exclamation_count",
+    "title_question_count",
+    "description_length",
+    "tag_count",
+    "publication_hour",
+    "publication_weekday",
+    "publication_lag_days",
+    "views",
+    "likes",
+    "dislikes",
+    "comment_count",
+    "like_to_view_ratio",
+    "dislike_to_view_ratio",
+    "comment_to_view_ratio",
+    "approval_ratio",
+    "ratings_disabled",
+    "comments_disabled"
+  ]
+}

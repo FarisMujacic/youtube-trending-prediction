@@ -54,3 +54,14 @@ These results describe one historical US validation period with a higher positiv
 3. Should preliminary ranking and balanced accuracy guide the later threshold protocol given the train-to-validation change in class prevalence?
 
 The remaining phases are the Random Forest and Gradient Boosting comparisons, purged development tuning, final evaluation, interpretation, and the report. The saved test partition remains held out.
+
+## Development update • 2026-12-27
+
+The consultation above records the preliminary stage. Notebooks 05 and 06 now complete development. The original modeling table and chronological split reproduced byte for byte. All 38 original tests and 28 additional checks passed. Both development notebooks ran twice from clean kernels with identical search scores and selected settings.
+
+- Training CV supported removing title word count, weekend and aggregate engagement rate as a group. The selected pair has 10 and 20 raw inputs (54 and 64 transformed).
+- Four expanding folds compared 72 configurations with identical A/B budgets. Random Forest A retained its default. Gradient Boosting B led mean fold AP at 0.8496.
+- On validation, Random Forest B led AP (0.8748) and Gradient Boosting B led balanced accuracy (0.6829). With engagement, AP increased in all families. F1 changed by +0.0064, −0.0400 and −0.0532 for Logistic Regression, Random Forest and Gradient Boosting. The majority baseline still led positive F1 at 0.8469 with zero specificity.
+- Validation informed the cutoffs. These results do not measure final generalization. The coverage sensitivity question remains open.
+
+Next, follow the [handoff](MODEL_DEVELOPMENT_HANDOFF.md) for one evaluation of the frozen pipelines in Notebook 07. Notebook 08 covers interpretation and errors. The [experiment log](EXPERIMENT_LOG.md), [report section](MODEL_DEVELOPMENT_REPORT_SECTION.md) and [presentation notes](MODEL_DEVELOPMENT_PRESENTATION_NOTES.md) support the team write-up.

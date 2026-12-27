@@ -68,3 +68,23 @@ Use logistic coefficients after accounting for preprocessing, permutation import
 
 Centralize paths/constants, use `RANDOM_SEED = 42` where algorithms are stochastic, log package versions and dataset checksums, save split definitions, use pipelines, keep notebooks ordered/output-conscious, and record every formal run. Reproduce final results from a clean environment before reporting.
 
+## Development protocol for Notebooks 05 and 06
+
+The original 12/23 candidates and the frozen split remain the reference. Notebook 05 uses the repository defaults, including 300 forest trees, on those candidates. It measures wall time for pipeline fitting and validation probability prediction separately. The baseline learns the training majority on constant input. Logistic Regression uses L2 regularization and L-BFGS with a 1,000 iteration cap. Every comparison uses seed 42 and single-worker fits.
+
+**Feature comparison.** Compare two fixed designs using all three defaults in training CV. The reduced design omits word count (character length also captures within-word variation), weekend (derivable from weekday) and total engagement rate (sum of three component rates when available). Component rates preserve differences in interaction type and can survive partial disabling. Retain approval share as a separate contrast between positive and negative reactions and retain both disabled flags. Fit no correlation screen on pooled folds. Average fold AP equally across families within each experiment. Prefer the smaller pair if neither A nor B loses more than 0.002 absolute AP, a small practical tolerance of 0.2 percentage points for simplifying the design. This is a design preference, with no claim of statistical equivalence.
+
+**Calendar and selection.** Sort distinct training dates and split them into five consecutive blocks as evenly as possible, allocating remainder dates to earlier blocks. Use blocks 2–5 as four successive validation periods. Train on all earlier cohorts whose day 6 precedes the block. Require both classes on both sides. Fit every transformation inside each training fold. Compare candidates by unweighted mean Average Precision (AP), then mean positive F1 at 0.50, then candidate order with the default first. AP assesses ranking without committing to a threshold. F1 remains a primary reporting metric. Report population standard deviations across folds. Fold reuse for feature and model selection makes these development estimates optimistic.
+
+**Search budget per experiment.** Use scikit-learn ParameterGrid for Logistic Regression and ParameterSampler without replacement for each ensemble. Supply the resulting lists to GridSearchCV. Include the default once. Reuse the same ordered candidates for A and B. Stop on fit errors, convergence warnings or non-finite results.
+
+| Family | Candidate values | Total including default |
+|---|---|---:|
+| Logistic Regression | C {0.01, 0.1, 1, 10, 100}, weight {none, balanced} | 10 |
+| Random Forest | trees {100, 200, 300, 500}, depth {unlimited, 5, 10, 15, 20}, split {2, 5, 10}, leaf {1, 2, 4, 8}, features {sqrt, log2}, weight {none, balanced} | 13 |
+| Gradient Boosting | trees {50, 100, 150, 200}, learning rate {0.01, 0.05, 0.1, 0.2}, depth {2, 3, 4}, split {2, 5, 10}, leaf {1, 2, 4}, subsample {0.8, 1.0} | 13 |
+
+C spans light to strong shrinkage. Weights test the effect of unequal class counts. Depth, split and leaf limits constrain tree complexity. Sampling varies tree diversity and boosting rate trades step size against tree count. Twelve alternatives per ensemble limit runtime on a laptop.
+
+**Decision rule.** Fit each winner on training. On validation, scan 0.00 through 1.00 in steps of 0.01, predicting positive for probability at least the cutoff. Maximize balanced accuracy to weight sensitivity and specificity equally despite changing prevalence. Break ties by distance to 0.50 and then lower threshold. Keep the majority prediction fixed. Report both 0.50 and selected results. Threshold selection reuses validation, so its performance can be optimistic. For the single final assessment, recreate all seven fits on training alone to preserve the score scale used for threshold selection. Keep both purges and validation out of fitting.
+

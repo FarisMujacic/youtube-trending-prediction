@@ -30,3 +30,7 @@ Search scholarly databases for verified work on YouTube popularity prediction, T
 
 The literature review is pending.
 
+## Model development methods
+
+The [report section's method references](MODEL_DEVELOPMENT_REPORT_SECTION.md#method-references) give the bibliographic entries and links for logistic classification, random forests, gradient boosting, expanding validation and random search. These methodological sources support Notebooks 05–06. The separate YouTube literature review above remains open.
+
