@@ -125,3 +125,7 @@ See `validation_threshold_curves.csv`, `threshold_selection.csv`, `tuned_validat
 
 **Reproduction check.** A second clean-kernel execution of 05–06 reproduced all candidate fold scores, selections and thresholds. Independent training-only reconstruction from the frozen JSON reproduced each validation confusion matrix and all nine scores per learned model. Timing columns vary by run. All 66 synthetic and configuration tests passed. The version-115 split and modeling file hashes still match EXP-2026-001.
 
+# EXP-FINAL-001 — Frozen final evaluation (27 December 2026)
+
+After manifest verification, 66 baseline tests, split/purge checks, frozen-config validation, first-day allowlist review, and synthetic evaluation checks, the final test was opened once. All seven configurations were fit on train only (3,354); validation, purged and test rows were excluded. Aggregate results are in `results/metrics/final/`. No post-test tuning occurred. Best learned balanced accuracy: Gradient Boosting B, 0.6303. Best learned F1 and AP: Logistic Regression B, 0.7558 and 0.8736. Permutation importance uses validation only; final-test error analysis is descriptive.
+

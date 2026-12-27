@@ -43,10 +43,17 @@ results/figures/*
 !results/figures/.gitkeep
 results/metrics/*
 !results/metrics/.gitkeep
+!results/metrics/final/
+!results/metrics/final/*.csv
+!results/metrics/final/*.json
 results/models/*
 !results/models/.gitkeep
 *.joblib
 *.pkl
+
+# Final aggregate figures and reports are submission artifacts.
+!results/figures/final/
+!results/figures/final/*.png
 
 # Dataset-download credentials and secrets
 kaggle.json

@@ -250,8 +250,15 @@ No task or branch is assigned to a specific person; the team decides distributio
 - [x] Majority baseline and Logistic Regression A/B evaluated on validation
 - [x] Final feature allowlists, purged development folds, and remaining model families
 - [x] Hyperparameters and thresholds selected without test data
-- [ ] Frozen configurations evaluated on the final test and comparison tables and plots generated
-- [ ] Interpretation, limitations, report, and presentation completed
+- [x] Frozen configurations evaluated on the final test and comparison tables and plots generated
+- [x] Interpretation, limitations, reproducibility documentation, and academic report completed
+- [ ] Presentation intentionally deferred outside the current authorized scope
+
+## Final findings
+
+On the 989-video chronological final test, all learned models exceeded the all-positive majority baseline's 0.500 balanced accuracy. Gradient Boosting B achieved the best balanced accuracy (0.6303); Logistic Regression B achieved the best learned F1 (0.7558) and Average Precision (0.8736). Adding first-day engagement improved Average Precision, ROC-AUC, and balanced accuracy for every family, but improved thresholded F1 only for logistic regression. Publication lag and category were important metadata associations, while like-to-view ratio was prominent in Experiment B. These are historical predictive associations, not causal effects.
+
+Reproduce aggregate final artifacts with `python -m scripts.run_final_evaluation` only after reviewing the frozen protocol; do not use repeated final-test runs for development. See [reproducibility](docs/REPRODUCIBILITY.md), the [final summary](docs/FINAL_PROJECT_SUMMARY.md), and the [report](report/Final_ML_Project_Report.pdf).
 
 ## Expected deliverables
 

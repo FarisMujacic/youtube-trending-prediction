@@ -1,0 +1,29 @@
+model,actual,predicted,count
+Majority baseline,0,0,0
+Majority baseline,0,1,208
+Majority baseline,1,0,0
+Majority baseline,1,1,781
+Logistic Regression A,0,0,126
+Logistic Regression A,0,1,82
+Logistic Regression A,1,0,314
+Logistic Regression A,1,1,467
+Logistic Regression B,0,0,110
+Logistic Regression B,0,1,98
+Logistic Regression B,1,0,247
+Logistic Regression B,1,1,534
+Random Forest A,0,0,127
+Random Forest A,0,1,81
+Random Forest A,1,0,332
+Random Forest A,1,1,449
+Random Forest B,0,0,148
+Random Forest B,0,1,60
+Random Forest B,1,0,367
+Random Forest B,1,1,414
+Gradient Boosting A,0,0,128
+Gradient Boosting A,0,1,80
+Gradient Boosting A,1,0,322
+Gradient Boosting A,1,1,459
+Gradient Boosting B,0,0,161
+Gradient Boosting B,0,1,47
+Gradient Boosting B,1,0,401
+Gradient Boosting B,1,1,380

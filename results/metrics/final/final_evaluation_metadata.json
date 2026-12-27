@@ -1,0 +1,70 @@
+{
+  "protocol": "frozen one-time final evaluation",
+  "seed": 42,
+  "python": "3.13.3",
+  "sklearn": "1.9.1",
+  "fit_partition": "train",
+  "evaluation_partition": "test",
+  "interpretation_partition": "validation for permutation importance; test for descriptive errors",
+  "partition_counts": {
+    "train": 3354,
+    "test": 989,
+    "validation": 930,
+    "purged": 314
+  },
+  "target_counts_by_partition": {
+    "purged": {
+      "0": 73,
+      "1": 241
+    },
+    "test": {
+      "0": 208,
+      "1": 781
+    },
+    "train": {
+      "0": 1400,
+      "1": 1954
+    },
+    "validation": {
+      "0": 247,
+      "1": 683
+    }
+  },
+  "features": {
+    "A": [
+      "category_id",
+      "title_length",
+      "title_uppercase_ratio",
+      "title_exclamation_count",
+      "title_question_count",
+      "description_length",
+      "tag_count",
+      "publication_hour",
+      "publication_weekday",
+      "publication_lag_days"
+    ],
+    "B": [
+      "category_id",
+      "title_length",
+      "title_uppercase_ratio",
+      "title_exclamation_count",
+      "title_question_count",
+      "description_length",
+      "tag_count",
+      "publication_hour",
+      "publication_weekday",
+      "publication_lag_days",
+      "views",
+      "likes",
+      "dislikes",
+      "comment_count",
+      "like_to_view_ratio",
+      "dislike_to_view_ratio",
+      "comment_to_view_ratio",
+      "approval_ratio",
+      "ratings_disabled",
+      "comments_disabled"
+    ]
+  },
+  "post_test_tuning": false
+}

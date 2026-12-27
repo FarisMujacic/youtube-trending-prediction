@@ -112,3 +112,7 @@ Four expanding validations provide multiple periods with both classes while keep
 
 The validation positive share rose from 58.26% in training to 73.44%. Keep F1 and AP as primary reported measures and optimize cutoffs for equal weighting of positive and negative recall. Use the fixed 101-point grid and tie rules in the protocol. This supersedes DEC-DEV-003 for selected models only. Freeze training-only fitting for every final pipeline and the majority rule. Adding validation to fitting could change the score scale after cutoff selection. Keep validation and the purges out of all final fits. Evaluation remains a separate task.
 
+# DEC-FINAL-001 — Locked evaluation and interpretation partitions
+
+Final configurations and thresholds remain exactly those in `configs/frozen_model_configurations.json`. Models are refit on train only and scored once on test. Repeated permutation importance uses the predefined validation holdout with AP and seed 42; final-test errors may be summarized descriptively but cannot guide development. Track aggregate tables/figures, not fitted models or row-level predictions.
+
